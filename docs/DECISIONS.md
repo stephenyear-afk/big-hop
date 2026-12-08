@@ -3,6 +3,20 @@
 Newest first. Each entry: what was decided, why, what else was considered, and who decided.
 Dates are US Central time.
 
+## 2026-12-08 — Phase 0 build choices (Claude; for Stephen's playtest to confirm or overturn)
+- **Only warned attacks hurt.** Bumping into an enemy pushes you aside without damage, so "no hit without a
+  warning" holds everywhere. Considered: contact damage as in v0.3 (it hit people who never saw a warning).
+- **Hand-written collision stays for now.** Discs and boxes, as in the prototypes; collision against arbitrary
+  meshes (three-mesh-bvh or Rapier) waits until a level needs shapes that discs and boxes can't describe. Why:
+  the test island is all simple shapes, and the bots and tests are built on the current floor and wall checks.
+  Considered: doing it in Phase 0 (more work, no visible gain on this island).
+- **The camera swings behind you only when you run away from it.** It never chases a sideways run, so
+  circling an enemy doesn't bend your path. Considered: Mario-64-style follow in every direction.
+- **Beat sync on by default.** Strikes wait for the next beat, which makes warnings up to one beat (0.48 s)
+  longer than the minimum. It can be switched off on the tuning panel.
+- **The tuning panel pauses the game on a touchscreen** (it would cover the buttons) and stays live with a
+  keyboard.
+
 ## 2026-12-07 — The repo is the source of truth (Stephen)
 Code, design doc, decisions and changelog live in this GitHub repo. Chat history has already had to be
 summarized to fit, so a new session starts from these files, not from memory. Playtest builds stay as

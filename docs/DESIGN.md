@@ -33,20 +33,22 @@ on a phone, in the browser, nothing to install.
 
 ## The player
 
-Numbers are from Big Hop Island 1 unless marked.
+Numbers are as built in the Phase 0 game (`game/`) unless marked; most are on its tuning panel.
 
 | Thing | Value | Status |
 |---|---|---|
-| Triple jump | 4 + 4 + 5 m; measured apexes 3.94 / 7.88 / 12.82 m | Proposed (fixed vs growing is Open) |
+| Triple jump | 4 + 4 + 5 m; measured apexes 4.00 / 8.00 / 13.00 m (Island 1 was 3.94 / 7.88 / 12.82 before a fix to how height is stepped) | Proposed (fixed vs growing is Open) |
 | Jump timing | each press sets a fresh upward speed, so pressing at the top of each hop gets full height | Proposed |
 | Gravity / falling | 24 m/s², falls 1.2× faster than rises, top fall speed 28 m/s | Proposed |
 | Run speed | 6.2 m/s | Proposed |
 | Forgiveness | 0.10 s coyote time (jump just after leaving a ledge), 0.12 s jump buffer | Proposed |
 | Walking off a ledge | the ground jump is spent; two air jumps remain | Proposed |
-| Dodge (v0.3) | 19 m/s for 0.19 s, 0.16 s of invulnerability, 0.9 s cooldown | Decided to bring back; values Proposed |
+| Dodge (v0.3 values) | 19 m/s for 0.19 s (measured 3.5–3.6 m), 0.16 s untouchable, 0.9 s cooldown. Goes where the stick points; with no stick it slips out of the most urgent warning, else steps back. One air dodge per airtime, which stops the rise and hangs. A ground dodge stops at a ledge | Decided to bring back; values Proposed |
 | Hearts | 3; a carrot heals 1 | Proposed |
 | Falling off the world | lose a heart, respawn at the last safe spot | Proposed |
 | Stomp | landing on an enemy defeats it and refills two air jumps | Proposed |
+| Touching an enemy | pushes you aside, no damage: only warned attacks hurt | Proposed (Phase 0) |
+| Getting hit | lose a heart, knocked back and stunned 0.4 s, then 1.4 s untouchable; a short freeze-frame so the hit lands | Proposed |
 
 Dodge evidence (measured, v0.3 bots): with the dodge, an average player's hits per run fell from 4.8 to 1.7,
 and a weak player's from 17.2 to 10.1. Cooldowns anywhere from 0.6 to 1.5 s made little difference.
@@ -59,33 +61,52 @@ breaks level gating; a fixed jump lets every level be built around one known rea
 
 - Third person for the whole game, because heavy dodging needs to see what is beside and behind the bunny.
   The first-person build (Big Hop Island 1) stays as the reference for the jump and the look-down tilt.
-- **Proposed** behaviour:
-  - an orbit camera the player rotates by dragging on the right half of the screen;
-  - auto-framing that keeps the next goal in view (exists in v0.3; measured there: carrot 4 went from 8% to
-    91% of its final approach in clear view in portrait, 0% to 85% in landscape);
-  - the look-down tilt on jumps 2 and 3 (first-person values: −45°, −62°, −35° on long falls), done in third
-    person by rising and pitching down over the bunny;
-  - optional lock-on to the nearest attacker during fights.
-- v0.3's camera kept a fixed angle. That works for an arena but not an open world, so it needs rework.
+- **Built in Phase 0** (all values on the tuning panel; Proposed until playtested):
+  - an orbit camera 7 m behind and above the bunny (25% further in portrait), resting 17° down; drag on the
+    right of the screen (or the mouse, or Q/E) to turn it;
+  - after 1.2 s untouched it swings in behind you, but only while you run away from it or diagonally across
+    it: never when you run toward it or sideways, so circling an enemy doesn't bend your path (measured: a
+    1.8 s sideways run left the camera's direction unchanged);
+  - the look-down: jump 2 tips it to −48°, jump 3 to −64°, long falls to −40°, pulling back 30% so the
+    shadow and the landing ring are in view (measured at the top of each hop: −44.8° and −63.5°); off, full
+    or gentle in the pause menu;
+  - anything between the camera and the bunny turns see-through.
+- **Not yet:** v0.3's goal framing (measured there: carrot 4 in clear view for 91% of its final approach in
+  portrait, up from 8%); lock-on to an attacker; pulling the camera in front of walls (it can end up inside a
+  big object, which then disappears from view rather than blocking it).
 
-## Enemies and the dodge language — Proposed
+## Enemies and the dodge language — Proposed, built in Phase 0
 
-Each enemy teaches one dodge, and the shape on the ground says which:
+Each enemy teaches one dodge, and the shape on the ground says which. One colour means one thing everywhere:
+red-orange is "this spot is about to be hit"; the shape fills in as the strike nears, its edge blinks in the
+last third, and it flashes white at the strike.
 
-| Level | Enemy | Attack | Ground warning | Dodge |
+| Level | Enemy | Attack | Ground warning (as built) | Dodge |
 |---|---|---|---|---|
-| 1 | Ninja bunny | close roundhouse kick | an **arc** sweeping the ground after a wind-up | sidestep or hop over |
-| 2 | Frog | tongue shot | a glistening **line** along the tongue's path | get off the line |
-| 3 | Giant grasshopper | leaps out of sight, drops on you | a growing **circle** (its shadow), then shockwave rings | leave the circle, jump the rings |
+| 1 | Ninja bunny | close roundhouse kick | an **arc** 2.6 m long, 200° wide, in front of it | step out, hop over (it hits low), or dodge |
+| 2 | Frog | tongue shot | a **line** 1 m wide and up to 13 m long toward where you stood | step off the line, jump, or dodge |
+| 3 | Giant grasshopper | leaps 22 m up, drops on you | a 2.6 m **circle** that chases you at 3 m/s, then locks 0.45 s before landing; the landing sends a **ring** out to 10 m | leave the circle, then jump the ring |
 
-Rules for fairness (Proposed):
-- **Attack tokens:** at most one or two enemies may attack at once (DOOM 2016 rations attacks this way; see
-  RESEARCH.md).
-- **No hit without a warning:** every attack shows its ground shape before it can hurt. The minimum warning
-  time is a tuning number for playtests (start around 0.6 s).
-- **On the beat (idea):** attacks land on the music's beat, so the soundtrack itself is a warning.
-- Twists: a frog tongue that misses could stick for a moment as a bridge or a pull; the grasshopper's
-  shockwave rings turn the triple jump into a dodge.
+Fairness rules (built; values Proposed):
+- **Attack tokens:** at most 2 enemies attacking at once (DOOM 2016 rations attacks this way; see
+  RESEARCH.md). Measured over 90 s among the enemies: never more than the limit, at limits 1, 2 and 3.
+- **No hit without a warning:** warnings last at least 0.6 s. Bumping into an enemy never hurts.
+- **On the beat:** with beat sync on (default), each strike waits for the next beat of the music (124 beats a
+  minute), so a warning lasts 0.6–1.08 s for a kick, 0.75–1.23 s for a tongue, 1.5–1.98 s for a drop. Measured:
+  every strike in the tests landed on a beat, within one physics step (8 ms).
+
+What the bots found (measured in Phase 0; the bot's reaction times are guesses, so read these as comparisons):
+- Wandering the ground among this island's eight enemies draws about **22 attacks a minute**. A bot that never
+  reacts takes about 5 hits a minute (three hearts last under a minute); one that reacts like an average
+  player (0.4 s plus noise, misses 8% of warnings) about 1.1; a weak player about 2.
+- A purely reactive player can't jump the grasshopper's ring when standing near the landing: it arrives
+  within about 0.15 s. You have to see it coming and jump as it lands, on the beat.
+- Jumping just before the grasshopper lands clears both the drop and the ring, and you come down on its back
+  and defeat it. Emergent; keep it as the intended counter, or change it? **Open.**
+- The fastest route over the platforms meets about one attack per run (bots finish in 33–34 s with or without
+  enemies): the enemies sit beside the route, not on it. Real levels need enemies where the player must go.
+
+Twists still to try: a frog tongue that misses could stick for a moment as a bridge or a pull.
 
 ## Levels
 
@@ -109,7 +130,9 @@ Baron Aloha (Jumping Flash); the King of All Cosmos, the Prince, the katamari ba
 
 - **Touch:** left thumb, a floating stick that moves relative to the camera; right thumb, drag to orbit the
   camera, a large jump button and a dodge button beside it. Dodge goes the way the stick points.
-- **Desktop:** WASD to move, mouse to look, Space to jump, Shift to dodge, P to pause.
+- **Desktop:** WASD or arrows to move, mouse drag or Q/E to turn the camera, Space to jump, Shift to dodge,
+  P to pause, ` for the tuning panel.
+- Built in Phase 0 as described; the dodge button sits left of the jump button and darkens while it recharges.
 - **Open:** landscape only, or portrait too. Third person copes with portrait far better than first person did
   (first person in portrait saw only 51° across, against about 97° in landscape).
 
@@ -126,12 +149,19 @@ Baron Aloha (Jumping Flash); the King of All Cosmos, the Prince, the katamari ba
   least one engine maker hit a bug serious enough to turn it off on iOS).
 - Physics runs in fixed steps of 1/120 s, so tests are repeatable.
 - Each prototype exposes a debug object (`window.__bh` or `window.__bvb`) so bots can drive it; keep this.
-- **Proposed for Phase 0:**
-  - split the single HTML file into ES modules with no build step;
-  - collision against arbitrary meshes (three-mesh-bvh or Rapier) instead of hand-written discs and boxes;
-  - an in-game dev mode: free camera, teleport, collision view, place and export objects.
+- **Phase 0 (built):** the game is ES modules with no build step, in `game/` (one file per part: player,
+  camera, enemies, warnings, world, sound, HUD, tuning panel). It must be served over http to run; opening the
+  file directly doesn't work for modules.
+- **Tuning panel** (pause menu, or the ` key): every number above as a slider, saved on the device; test
+  switches (collision shapes, can't be hurt, enemies off, slow motion, beat sync, frame-rate readout, look-down
+  mode); teleports; copy the changed numbers as text, or paste numbers in.
+- **Deferred:** collision against arbitrary meshes (three-mesh-bvh or Rapier) stays hand-written discs and
+  boxes for now (DECISIONS.md, 2026-12-08); a free camera and placing objects in the dev mode.
 - **Proposed performance budget** (to check on Stephen's phone): under about 250 draw calls and 300k triangles
-  in view, a steady frame rate on a mid-range phone.
+  in view, a steady frame rate on a mid-range phone. **Measured over budget:** the Phase 0 start view draws 265
+  objects in portrait and 424 in landscape (Big Hop Island 1: 168 and 248), 121k and 173k triangles. Most of
+  the extra is the bunny models (each body part is two draws: the part and its ink outline). The fix if it
+  stutters: merge each model's parts into a few meshes.
 
 ## Process
 
@@ -152,7 +182,7 @@ Baron Aloha (Jumping Flash); the King of All Cosmos, the Prince, the katamari ba
 ## Risks
 
 1. **Content volume:** three ten-minute levels is a lot of world to build and tune.
-2. **Phone performance** in bigger worlds.
+2. **Phone performance** in bigger worlds; Phase 0 is already over the draw-call budget (see Technology).
 3. **Character animation** quality from code-built models.
 4. **Continuity** across sessions, which this repo exists to handle.
 

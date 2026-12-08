@@ -1,6 +1,6 @@
 # Tools: test harness and bots
 
-Headless tests that load a prototype in Chrome and drive it from code. They measure what can be measured
+Headless tests that load the game or a prototype in Chrome and drive it from code. They measure what can be measured
 (does every jump work, can every carrot be reached, how often do players fall, is the goal on screen) so that
 playtests can focus on feel.
 
@@ -12,10 +12,11 @@ pip install playwright
 python3 -m playwright install chromium       # only if there is no system Chrome (set CHROME_PATH to use one)
 ```
 
-Run every script from its own folder; the folder name tells `harness.py` which prototype to load:
+Run every script from its own folder; the folder name tells `harness.py` what to load (`tools/game/` loads
+`game/`, any other folder loads `prototypes/<folder>/`):
 
 ```sh
-cd tools/big-hop-island-1
+cd tools/game
 python3 mech.py
 ```
 
@@ -28,6 +29,23 @@ the game's own clock, then advances the physics itself in steps of 1/120 s and "
 `input.bot`. Because nothing depends on the real clock, a run is repeatable and fast. The bots add human-like
 mistakes on purpose: pressing jump a little early or late, misjudging distance, reacting late, so the results
 say something about people and not just about a perfect player.
+
+## game/ (the game, Phase 0 on)
+
+Tests here load `game/` instead of a prototype. `lib.js` holds shared helpers the tests inject (`T.fresh()` for a
+clean island, `T.only(enemy)` to switch the other enemies off, `T.press('jump')`, `T.until(...)`). Bots steer
+with `input.bot = {wx, wz}`, a direction on the ground, so a turning camera never changes what they press.
+
+| Script | What it checks |
+|---|---|
+| `smoke.py` | loads in portrait, landscape and on a desktop with no console errors; draw-call counts |
+| `mech.py` | jump heights, the look-down tilt, the dodge (distance, untouchable frames, cooldown, air dodge, ledges), each attack ignored / dodged / jumped / stepped off, strikes on the beat, attack tokens at 1–3, stomp, contact, falling off, winning |
+| `touch.py` | touch through real touch events in both orientations: stick relative to the camera, camera drag, jump and dodge buttons, two thumbs, the tuning panel |
+| `desk.py` | keyboard and mouse, the ` key for the tuning panel |
+| `full.py TIERS SEEDS MODES` | full playthroughs, e.g. `python3 full.py ace,regular,casual 10 calm,ignore,dodge` |
+| `arena.py TIERS SEEDS SECONDS` | wander the ground among the enemies: attacks, hits and dodges a minute, by tier |
+| `shots.py` | screenshots: title, play, each warning, the ring, the look-down view, pause and end, both orientations |
+| `bot.js` | the route bot, now with reactions to warnings (reaction times are guesses, see the file) |
 
 ## big-hop-island-1/ (first-person prototype)
 

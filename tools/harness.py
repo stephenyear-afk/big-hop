@@ -1,7 +1,7 @@
-"""Test harness: serves one prototype on a local web server and opens it in headless Chrome.
+"""Test harness: serves the game (or one prototype) on a local web server and opens it in headless Chrome.
 
-Every test script lives in tools/<prototype>/ and drives prototypes/<prototype>/index.html.
-The folder name is how the harness knows which prototype to load. Run scripts from their own folder:
+Test scripts in tools/game/ drive game/index.html; scripts in tools/<prototype>/ drive prototypes/<prototype>/index.html.
+The folder name is how the harness knows what to load. Run scripts from their own folder:
 
     cd tools/big-hop-island-1 && python3 mech.py
 
@@ -55,9 +55,11 @@ def _cdn(route):
 @contextmanager
 def game_page(viewport=(390, 844), dsf=1, touch=True, proto=None):
     """Yields (page, context) with the game loaded and ready. page.logs collects console errors and warnings."""
-    root = os.path.join(REPO, 'prototypes', proto or _proto())
+    name = proto or _proto()
+    # tools/game/ drives the game itself (game/ at the repo root); any other folder drives prototypes/<name>/
+    root = os.path.join(REPO, name) if name == 'game' else os.path.join(REPO, 'prototypes', name)
     if not os.path.exists(os.path.join(root, 'index.html')):
-        raise SystemExit(f'No prototype at {root}. Run the script from tools/<prototype>/ or set BH_PROTO.')
+        raise SystemExit(f'Nothing to load at {root}. Run the script from tools/<name>/ or set BH_PROTO.')
     if not os.path.isdir(THREE_DIR):
         raise SystemExit('three.js not found: run `npm install` in the repo root first.')
     os.makedirs('shots', exist_ok=True)
@@ -72,7 +74,8 @@ def game_page(viewport=(390, 844), dsf=1, touch=True, proto=None):
                             is_mobile=touch, has_touch=touch)
         page = ctx.new_page()
         page.logs = []
-        page.on('console', lambda m: page.logs.append(f'{m.type}: {m.text}') if m.type in ('error', 'warning') else None)
+        # the software renderer warns when a screenshot reads pixels back; that is the test rig, not the game
+        page.on('console', lambda m: page.logs.append(f'{m.type}: {m.text}') if m.type in ('error', 'warning') and 'GPU stall due to ReadPixels' not in m.text else None)
         page.on('pageerror', lambda e: page.logs.append(f'PAGEERROR: {e}'))
         page.route(f'https://cdn.jsdelivr.net/npm/three@{THREE_VERSION}/build/**', _cdn)
         page.route('https://fonts.googleapis.com/**', lambda r: r.fulfill(status=200, body='', headers={'Content-Type': 'text/css'}))

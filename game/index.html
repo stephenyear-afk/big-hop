@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#3f86e0">
+<title>Big Hop — Phase 0</title>
+<meta name="claude:search" content="A phone-first 3D platformer test level: a bunny with a floaty triple jump explores a small floating island in the sky, collects four glowing carrots and hops into a warp flower. Ninja bunnies kick, frogs lash their tongues and a giant grasshopper drops from above, each warned by a red shape on the ground to dodge. Third-person camera, touch stick and buttons, and a tuning panel. A cartoon platformer in the spirit of Jumping Flash.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Nunito:wght@700;800;900&display=swap">
+<link rel="stylesheet" href="css/game.css">
+<script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
+</head>
+<body class="titlemode">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21.2S3.3 15.9 2.2 10.3C1.5 6.7 3.8 3.8 7 3.8c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.2 0 5.5 2.9 4.8 6.5C20.7 15.9 12 21.2 12 21.2z"/></symbol>
+  <symbol id="i-carrot" viewBox="0 0 24 24"><path fill="#ff8a1f" d="M2.6 21.4 13.4 9.2a3.6 3.6 0 0 1 5.1 5.1z"/><path fill="none" stroke="#c45a00" stroke-width="1.3" stroke-linecap="round" d="M7 16.4l1.6 1.2M10 13.2l1.5 1.1"/><path fill="#5fcf5a" d="M15.2 8.6c-1.3-2.4-1-4.9.6-6.6.4 2 1.2 3.2 2.2 3.8 1.2-1.4 2.9-2 5.1-1.7-.9 1.8-2.4 2.9-4.3 3.3.7.6 1.8.9 3.3 1-1.7 1.4-3.8 1.5-5.8.9z"/></symbol>
+  <symbol id="i-jump" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" d="M6 12.5l6-6 6 6M6 19l6-6 6 6"/></symbol>
+  <symbol id="i-dodge" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M3.5 8.5h14M14 5l3.5 3.5L14 12M20.5 15.5h-14M10 12l-3.5 3.5L10 19"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.6" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path fill="currentColor" d="M3.5 9h4l5-4v14l-5-4h-4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.8 8.8a4.6 4.6 0 0 1 0 6.4M18.4 6.2a8.2 8.2 0 0 1 0 11.6"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path fill="currentColor" d="M3.5 9h4l5-4v14l-5-4h-4z"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-tune" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="10" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
+</svg>
+
+<div id="app">
+<canvas id="c"></canvas>
+<div id="touch"></div>
+<div id="ft"></div>
+<div class="hud">
+  <div class="chip hearts" id="hearts" aria-label="Hearts"></div>
+  <div class="mid">
+    <div class="chip count" id="countChip"><svg class="i big"><use href="#i-carrot"/></svg><b class="num" id="cc">0</b><span class="of">/4</span></div>
+    <div class="chip timer"><svg class="i sm"><use href="#i-clock"/></svg><b class="num" id="tm">0:00</b></div>
+  </div>
+  <div class="btns">
+    <button class="ib" id="btnMute" aria-label="Sound on"><svg class="i"><use href="#i-sound"/></svg></button>
+    <button class="ib" id="btnPause" aria-label="Pause"><svg class="i"><use href="#i-pause"/></svg></button>
+  </div>
+</div>
+<div class="radar" id="radar" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="stick" id="stick"><div class="knob" id="knob"></div></div>
+<div class="ghost" aria-hidden="true"></div>
+<div class="pips" id="pips" aria-hidden="true"><b></b><b></b><b></b></div>
+<div class="jbtn" id="jbtn" aria-hidden="true"><svg><use href="#i-jump"/></svg></div>
+<div class="dbtn" id="dbtn" aria-hidden="true"><svg><use href="#i-dodge"/></svg><i id="dcd"></i></div>
+<div class="lookhint" id="lookhint">Drag here to turn the camera</div>
+
+<section class="screen scrim on" id="sTitle">
+  <div><span class="tag">Phase 0 · test island</span><h1 class="logo">Big Hop</h1><p class="sub">Third person, triple jumps and dodges. Ninjas kick in an arc, frogs lash in a line, the grasshopper drops in a circle: the red shape on the ground shows where. Find four carrots, then hop into the warp flower.</p></div>
+  <div><button class="cta" id="btnPlay">Play</button><p class="ctl" id="ctl"></p></div>
+</section>
+<section class="screen dim center" id="sPause">
+  <div class="card"><h2 class="logo">Paused</h2>
+    <div class="col"><button class="cta" id="btnResume">Resume</button><button class="ghostbtn" id="btnTune"><svg class="i"><use href="#i-tune"/></svg> Tuning panel</button><button class="ghostbtn" id="btnTilt">Look-down camera: full</button><button class="ghostbtn" id="btnRestart">Restart the island</button><button class="ghostbtn" id="btnSound">Sound: on</button></div>
+  </div>
+</section>
+<section class="screen dim center" id="sEnd">
+  <div class="card"><h2 class="logo" id="endTitle">Island clear!</h2><p class="sub" id="endSub"></p><div class="stats" id="stats"></div>
+    <div class="col"><button class="cta" id="btnAgain">Play again</button></div><p class="note" id="endNote"></p></div>
+</section>
+<aside class="dev" id="dev" aria-label="Tuning panel"></aside>
+<div class="stats-chip" id="statsChip"></div>
+<div class="loading" id="loading">Inflating the island…</div>
+</div>
+
+<script>
+setTimeout(function () { if (!window.__bhReady) { var l = document.getElementById('loading'); if (l) l.textContent = "The 3D engine didn't load (it comes from cdn.jsdelivr.net). Check the connection and reload."; } }, 15000);
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -2,6 +2,26 @@
 
 Newest first. Dates are US Central time. Artifact links are private to Stephen's claude.ai account.
 
+## 2026-12-08 — Phase 0: the game's foundation, on a test island
+The game itself now lives in `game/` as ES modules (no build step). Playtest build:
+https://claude.ai/artifact/WtokgZ74haBheKaw7Rd5JW
+- Third-person orbit camera: drag to turn; swings in behind you only when you run away from it; tips down to
+  −48° on jump 2, −64° on jump 3 and −40° on long falls; objects in the way turn see-through.
+- Dodge with untouchable frames (v0.3's values), aimed by the stick, or out of the nearest warning with no
+  stick; one hanging air dodge per jump.
+- Three attacks, each with its ground warning: ninja kick (arc), frog tongue (line), giant grasshopper drop
+  (a circle that chases you, then a ring). At most 2 attackers at once; strikes land on the music's beat.
+  Bumping into an enemy no longer hurts.
+- Tuning panel (pause menu, or the ` key): sliders for jump, dodge, camera and attacks, saved on the device;
+  test switches; teleports; copy the changed numbers to send back.
+- Height is now stepped exactly: jumps peak at 4.00 / 8.00 / 13.00 m (Island 1: 3.94 / 7.88 / 12.82).
+- Tests (`tools/game/`): mechanics 24/24, touch 18/18 (portrait and landscape), keyboard and mouse 9/9, no
+  console errors. Full runs: every bot tier wins 10/10 in 33–34 s with or without enemies (the route skirts
+  them). Ground wandering: about 22 attacks a minute; about 5 hits a minute ignoring them, 1.1 for an average
+  reacting bot. See DESIGN.md for what these mean.
+- Known: draw calls are over the proposed budget (265 portrait, 424 landscape); the camera can end up inside a
+  big object; Island 1's goal-framing camera isn't ported yet.
+
 ## 2026-12-07 — Direction set, project set up
 - Decided: third person, three levels (ninja bunny, frog, giant grasshopper), about 10 minutes each, stay on
   the web with three.js. See DECISIONS.md.

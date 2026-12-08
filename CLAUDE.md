@@ -21,11 +21,16 @@ so keep the work legible: small steps, measured claims, a clear record.
 
 ## Running things
 
+- Play the game: `cd game && python3 -m http.server`, open http://localhost:8000. It is ES modules: opening
+  `index.html` directly does not work. Each file starts with a comment saying what it is for; `main.js` is the
+  entry point and holds the loop and the debug hooks (`window.__bh`).
 - Play a prototype: serve its folder (`python3 -m http.server` inside `prototypes/<name>/`) and open
   `index.html`. Opening the file directly also works in most browsers.
 - Tests: `npm install` once in the repo root (pins three.js 0.187.0 for offline runs), then
   `pip install playwright` and, if there is no system Chrome, `python3 -m playwright install chromium`.
-  Run scripts from their folder: `cd tools/big-hop-island-1 && python3 mech.py`. See `tools/README.md`.
+  Run scripts from their folder: `cd tools/game && python3 mech.py`. See `tools/README.md`.
+- Publish the game as a multi-file artifact (index.html, css/, js/) and add the link to CHANGELOG.md. Republish
+  the same artifact for small fixes; start a new one for a new phase.
 - Publish playtest builds as private claude.ai artifacts and add their links to CHANGELOG.md.
 
 ## Definition of done for a change
