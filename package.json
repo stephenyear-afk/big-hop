@@ -1,0 +1,8 @@
+{
+  "name": "big-hop",
+  "private": true,
+  "description": "Big Hop: a phone-first 3D platformer about a high-jumping bunny. Players need no install; this file only pins three.js for the offline test harness.",
+  "devDependencies": {
+    "three": "0.187.0"
+  }
+}
